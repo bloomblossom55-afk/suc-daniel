@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>사무엘부 출석부 — 신촌연합교회</title>
+<title>다니엘부 출석부 — 신촌연합교회</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -13,13 +13,13 @@ import { getDatabase, ref, set, get, remove, onValue }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey:            "AIzaSyDIX6BSWahtgJWLGu1Y86WeSW2geWOwszw",
-  authDomain:        "suc-samuel-attendance.firebaseapp.com",
-  databaseURL:       "https://suc-samuel-attendance-default-rtdb.firebaseio.com",
-  projectId:         "suc-samuel-attendance",
-  storageBucket:     "suc-samuel-attendance.firebasestorage.app",
-  messagingSenderId: "937492510871",
-  appId:             "1:937492510871:web:d6bbee2e111afe199691d2"
+  apiKey:            "AIzaSyDO1SNku8C_hJhLLjZE4PhhTDPYGTw3N4Y",
+  authDomain:        "suc-daniel-attendance.firebaseapp.com",
+  databaseURL:       "https://suc-daniel-attendance-default-rtdb.firebaseio.com",
+  projectId:         "suc-daniel-attendance",
+  storageBucket:     "suc-daniel-attendance.firebasestorage.app",
+  messagingSenderId: "560641210881",
+  appId:             "1:560641210881:web:17d9a3c00275eb3bbb5e00"
 };
 
 try {
@@ -28,6 +28,7 @@ try {
   const ATT = "attendance";
   const JNL = "journals";
   const LSN = "lessons";
+  const CLS = "classes";
 
   const fbSave    = async (rec, root=ATT) => { await set(ref(db,`${root}/${rec.id}`), rec); };
   const fbDelete  = async (id,  root=ATT) => { await remove(ref(db,`${root}/${id}`)); };
@@ -37,7 +38,7 @@ try {
     return Object.values(snap.val()).filter(Boolean);
   };
 
-  window._fb = { fbSave, fbDelete, fbGetAll, ATT, JNL, LSN };
+  window._fb = { fbSave, fbDelete, fbGetAll, ATT, JNL, LSN, CLS };
 
   // 출석부 실시간 반영
   onValue(ref(db, ATT), () => {
@@ -65,16 +66,16 @@ try {
 <style>
 /* ═══════════════════════════ TOKENS ═══════════════════════════ */
 :root{
-  --navy:#14532d; --blue:#16a34a; --blue-h:#15803d; --blue-m:#22c55e;
-  --blue-l:#bbf7d0; --blue-xl:#f0fdf4;
+  --navy:#1a2e5a; --blue:#2952B3; --blue-h:#1e3f8a; --blue-m:#3d6fd4;
+  --blue-l:#dce8ff; --blue-xl:#eef3ff;
   --green:#28a96e; --green-l:#e8f8f1;
   --amber:#e8a020; --red:#d9534f; --red-l:#fff5f5;
   --gray1:#f5f6f9; --gray2:#e8eaf0; --gray3:#b0b4c4;
   --text:#1a1d28; --text2:#5a607a; --text3:#8b91a8;
   --border:#dde1ed;
   --r:10px; --r-sm:7px; --r-xs:5px;
-  --shadow:0 2px 12px rgba(20,83,45,.08);
-  --shadow-md:0 4px 20px rgba(20,83,45,.12);
+  --shadow:0 2px 12px rgba(26,46,90,.08);
+  --shadow-md:0 4px 20px rgba(26,46,90,.12);
   /* touch target minimum */
   --touch:44px;
 }
@@ -90,10 +91,10 @@ body{font-family:'Noto Sans KR',sans-serif;background:#eef0f6;color:var(--text);
 
 /* ═══════════════════════════ HEADER ═══════════════════════════ */
 .app-header{
-  background:linear-gradient(135deg,#14532d 0%,#16a34a 100%);
+  background:linear-gradient(135deg,#1a2e5a 0%,#2952B3 100%);
   padding:18px 20px 0;
   position:sticky;top:0;z-index:300;
-  box-shadow:0 2px 16px rgba(20,83,45,.25)}
+  box-shadow:0 2px 16px rgba(26,46,90,.25)}
 .app-header h1{
   color:#fff;font-size:16px;font-weight:700;
   padding-bottom:14px;letter-spacing:-.02em;
@@ -111,7 +112,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:#eef0f6;color:var(--text);
   border-bottom:3px solid transparent;
   transition:color .2s, border-color .2s;
   white-space:nowrap;letter-spacing:-.01em}
-.tab.active{color:#fff;border-bottom-color:#86efac}
+.tab.active{color:#fff;border-bottom-color:#7ab4ff}
 .tab:hover:not(.active){color:rgba(255,255,255,.75)}
 
 /* ═══════════════════════════ PAGES ════════════════════════════ */
@@ -180,7 +181,7 @@ input[type=date]::-webkit-date-and-time-value{color:var(--text);text-align:left}
 input[type=text]::placeholder,textarea::placeholder{color:var(--text3)}
 input:focus,select:focus,textarea:focus{
   border-color:var(--blue);
-  box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+  box-shadow:0 0 0 3px rgba(41,82,179,.12)}
 textarea{resize:vertical;min-height:72px;line-height:1.65}
 select{
   cursor:pointer;
@@ -200,7 +201,7 @@ select{
   -webkit-tap-highlight-color:transparent}
 .btn:hover{background:var(--gray1);border-color:var(--gray3)}
 .btn:active{transform:scale(.96);opacity:.85}
-.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 2px 8px rgba(22,163,74,.25)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 2px 8px rgba(41,82,179,.25)}
 .btn.primary:hover{background:var(--blue-h);border-color:var(--blue-h)}
 .btn.secondary{background:var(--blue-xl);color:var(--blue);border-color:var(--blue-l)}
 .btn.secondary:hover{background:var(--blue-l)}
@@ -313,6 +314,13 @@ select{
   box-shadow:var(--shadow);overflow:hidden;
   transition:border-color .15s,box-shadow .15s}
 .rec-item:hover{border-color:var(--blue-m);box-shadow:var(--shadow-md)}
+/* 목록 항목 바로 아래에 펼치는 열람 패널 (한 번에 하나만 열림) */
+.rec-wrap{scroll-margin-top:130px}
+.rec-chev{display:inline-block;font-size:11px;color:var(--text3);transition:transform .15s}
+.rec-wrap.open .rec-chev{transform:rotate(90deg);color:var(--blue)}
+.rec-wrap.open .rec-item{border-color:var(--blue);border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}
+.rec-inline .view-panel{margin-top:0;border-color:var(--blue);border-top:none;
+  border-top-left-radius:0;border-top-right-radius:0;margin-bottom:10px}
 .rec-item-body{
   flex:1;padding:13px 16px;cursor:pointer;min-width:0}
 .rec-title{font-size:14px;font-weight:700;color:var(--navy)}
@@ -432,7 +440,7 @@ select{
 /* ═══════════════════════════ OVERLAYS ═════════════════════════ */
 .overlay{
   display:none;position:fixed;inset:0;
-  background:rgba(5,35,20,.5);
+  background:rgba(15,25,55,.5);
   z-index:500;overflow-y:auto;
   padding:20px 14px;
   backdrop-filter:blur(2px)}
@@ -441,12 +449,25 @@ select{
   max-width:860px;margin:0 auto;
   background:#eef0f6;border-radius:var(--r);
   padding:20px 16px;
-  box-shadow:0 8px 40px rgba(5,35,20,.2)}
+  box-shadow:0 8px 40px rgba(15,25,55,.2)}
 .overlay-header{
   display:flex;justify-content:space-between;
   align-items:center;margin-bottom:18px;
   padding-bottom:12px;border-bottom:1px solid var(--gray2)}
 .overlay-title{font-size:15px;font-weight:700;color:var(--navy)}
+
+/* ═══════════════════════ ROSTER (출석부관리) ═══════════════════ */
+.roster-item{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:8px 10px 8px 14px;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.roster-main{flex:1;min-width:0}
+.roster-name{font-size:14px;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roster-line{font-size:12px;color:var(--text2);line-height:1.6;word-break:break-word}
+.roster-line b{color:var(--text3);font-weight:700;margin-right:4px}
+.roster-side{display:flex;gap:6px;flex-shrink:0}
+.roster-card:not(.collapsed) .rec-chev{transform:rotate(90deg);color:var(--blue)}
+.roster-card.collapsed #roster-body{display:none}
+.roster-card.collapsed .section-heading{margin-bottom:0;padding-bottom:0;border-bottom:none}
 
 /* ═══════════════════════════ MISC ═════════════════════════════ */
 .spinner{
@@ -526,15 +547,15 @@ select{
   font-size:12px;font-weight:900;color:#fff;
   transition:background .15s,border-color .15s;flex-shrink:0}
 /* 완료 상태 */
-.cbtn.is-done{border-color:#16a34a;color:#16a34a}
-.cbtn.is-done .cbtn__box{background:#16a34a;border-color:#16a34a}
+.cbtn.is-done{border-color:#2952B3;color:#2952B3}
+.cbtn.is-done .cbtn__box{background:#2952B3;border-color:#2952B3}
 /* 숨김 */
 .cbtn input{display:none}
 /* status badge (목록용) */
 .status-badge{
   font-size:10px;font-weight:700;padding:2px 8px;
   border-radius:20px;white-space:nowrap}
-.status-badge.done{background:#f0fdf4;color:#16a34a}
+.status-badge.done{background:#eef3ff;color:#2952B3}
 .status-badge.todo{display:none}
 
 /* ═══════════════════════ LESSON TAB ═══════════════════════════ */
@@ -579,11 +600,11 @@ select{
   background:#fff;color:var(--text);cursor:pointer;
   outline:none;text-align:left;transition:border-color .15s;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wp-input.open{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.wp-input.open{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,82,179,.12)}
 .wp-dropdown{
   display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:9999;
   background:#fff;border:1.5px solid var(--border);border-radius:var(--r);
-  box-shadow:0 8px 24px rgba(20,83,45,.18);padding:14px;min-width:290px}
+  box-shadow:0 8px 24px rgba(26,46,90,.18);padding:14px;min-width:290px}
 .wp-dropdown.open{display:block}
 .wp-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .wp-nav-btn{
@@ -613,10 +634,10 @@ select{
 .wp-day.week-end{background:var(--blue-xl);border-radius:0 6px 6px 0}
 .wp-day.week-end .wp-day-num{background:var(--blue);color:#fff;font-weight:700}
 /* hover는 살짝 연하게 */
-.wp-day.hovering.in-week{background:#bbf7d0}
-.wp-day.hovering.week-start,.wp-day.hovering.week-end{background:#bbf7d0}
+.wp-day.hovering.in-week{background:#e0ecff}
+.wp-day.hovering.week-start,.wp-day.hovering.week-end{background:#e0ecff}
 .wp-day.hovering.week-start .wp-day-num,
-.wp-day.hovering.week-end .wp-day-num{background:#22c55e}
+.wp-day.hovering.week-end .wp-day-num{background:#5b88d4}
 .wp-sun .wp-day-num,.wp-day-num.wp-sun{color:#d03}
 .wp-day.week-start .wp-day-num.wp-sun,
 .wp-day.week-end .wp-day-num.wp-sun{color:#fff}
@@ -626,7 +647,7 @@ select{
 <div class="app">
   <!-- ═══ HEADER ═══ -->
   <div class="app-header">
-    <h1>신촌연합교회 사무엘부 출석부</h1>
+    <h1>신촌연합교회 다니엘부 출석부</h1>
     <div class="tabs">
       <button class="tab active" onclick="switchTab('write')">📝 출석부작성</button>
       <button class="tab" onclick="switchTab('records')">📋 출석부목록</button>
@@ -641,6 +662,7 @@ select{
     <div class="row2">
       <div>
         <span class="slabel">반 이름</span>
+        <select id="class-select" onchange="onClassSelect()" style="display:none"></select>
         <input type="text" id="class-name" placeholder="예: 사랑반">
       </div>
       <div>
@@ -679,13 +701,26 @@ select{
   <!-- ═══════════════════ 출석부목록 탭 ═══════════════════ -->
   <div class="page" id="tab-records">
     <div id="records-list-wrap"></div>
-    <div id="record-view-wrap"></div>
   </div>
 
   <!-- ═══════════════════ Chief 탭 ═══════════════════ -->
   <div class="page" id="tab-chief">
 
-    <div class="chief-card">
+    <div class="chief-card roster-card collapsed" id="roster-card">
+      <div class="section-heading" role="button" tabindex="0" onclick="toggleRosterCard()"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRosterCard();}"
+        style="cursor:pointer;user-select:none">
+        <span class="rec-chev">▶</span>
+        <span>🏫 출석부관리</span>
+        <span id="roster-count" style="margin-left:auto;font-size:12px;font-weight:600;color:var(--text3)"></span>
+      </div>
+      <div id="roster-body">
+        <div id="roster-list"></div>
+        <button class="btn primary" onclick="openRosterEdit()">+ 반 추가</button>
+      </div>
+    </div>
+
+    <div class="chief-card" style="margin-top:4px">
       <div class="section-heading">👨‍🏫 선생님 경건생활 조회</div>
       <div style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:flex-end">
         <div>
@@ -903,6 +938,7 @@ select{
         <input type="text" id="lsn-filter-keyword"
           placeholder="🔍 작성자 · 내용 검색"
           style="flex:1" oninput="renderLessons()">
+        <button class="btn sm" id="lsn-pdf-btn" onclick="downloadLessonsPdf()">📄 PDF 저장</button>
       </div>
     </div>
 
@@ -911,6 +947,32 @@ select{
   </div><!-- /tab-lesson -->
 
 </div><!-- /app -->
+
+<!-- ═══ ROSTER EDIT OVERLAY ═══ -->
+<div class="overlay" id="roster-edit-overlay">
+  <div class="overlay-inner" style="max-width:560px">
+    <div class="overlay-header">
+      <div class="overlay-title" id="roster-edit-title">🏫 반 추가</div>
+      <button class="btn sm danger" onclick="closeRosterEdit()">✕ 닫기</button>
+    </div>
+    <div style="margin-bottom:14px">
+      <span class="slabel" style="margin-top:0">반 이름</span>
+      <input type="text" id="roster-class" placeholder="예: 사랑반">
+    </div>
+    <div style="margin-bottom:14px">
+      <span class="slabel">선생님 (한 줄에 한 명씩, 첫 번째가 기본 선생님)</span>
+      <textarea id="roster-teachers" style="min-height:80px" placeholder="홍길동&#10;김선생"></textarea>
+    </div>
+    <div style="margin-bottom:6px">
+      <span class="slabel">어린이 (한 줄에 한 명씩)</span>
+      <textarea id="roster-students" style="min-height:160px" placeholder="강가빈&#10;김단비&#10;박하늘"></textarea>
+    </div>
+    <div class="save-bar">
+      <button class="btn" onclick="closeRosterEdit()">취소</button>
+      <button class="btn primary" id="roster-save-btn" onclick="saveRosterEdit()">💾 저장</button>
+    </div>
+  </div>
+</div>
 
 <!-- ═══ LESSON EDIT OVERLAY ═══ -->
 <div class="overlay" id="lsn-edit-overlay">
@@ -972,13 +1034,13 @@ const SPECIAL_MAX = 10;
 function getFb(){ return window._fb || null; }
 
 /* ── 출석부 로컬 ── */
-function localAll(){ try{return JSON.parse(localStorage.getItem('ssc_samuel_recs')||'[]')}catch(e){return[]} }
+function localAll(){ try{return JSON.parse(localStorage.getItem('ssc_recs')||'[]')}catch(e){return[]} }
 function localSave(rec){
   let a=localAll().filter(r=>r.id!==rec.id); a.push(rec);
   a.sort((a,b)=>b.weekStart!==a.weekStart?b.weekStart.localeCompare(a.weekStart):b.savedAt.localeCompare(a.savedAt));
-  localStorage.setItem('ssc_samuel_recs',JSON.stringify(a));
+  localStorage.setItem('ssc_recs',JSON.stringify(a));
 }
-function localDel(id){ localStorage.setItem('ssc_samuel_recs',JSON.stringify(localAll().filter(r=>r.id!==id))); }
+function localDel(id){ localStorage.setItem('ssc_recs',JSON.stringify(localAll().filter(r=>r.id!==id))); }
 
 /* ── 출석부 Firebase + Local 동시 저장 ── */
 async function getAllRecords(){
@@ -1005,13 +1067,13 @@ async function deleteRec(id){
 }
 
 /* ── 예배일지 로컬 ── */
-function jnlLocalAll(){ try{return JSON.parse(localStorage.getItem('ssc_samuel_journals')||'[]')}catch(e){return[]} }
+function jnlLocalAll(){ try{return JSON.parse(localStorage.getItem('ssc_journals')||'[]')}catch(e){return[]} }
 function jnlLocalSave(j){
   let a=jnlLocalAll().filter(x=>x.id!==j.id); a.push(j);
   a.sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
-  localStorage.setItem('ssc_samuel_journals',JSON.stringify(a));
+  localStorage.setItem('ssc_journals',JSON.stringify(a));
 }
-function jnlLocalDel(id){ localStorage.setItem('ssc_samuel_journals',JSON.stringify(jnlLocalAll().filter(j=>j.id!==id))); }
+function jnlLocalDel(id){ localStorage.setItem('ssc_journals',JSON.stringify(jnlLocalAll().filter(j=>j.id!==id))); }
 
 /* ── 예배일지 Firebase + Local 동시 저장 ── */
 async function jnlGetAll(){
@@ -1298,10 +1360,11 @@ function switchTab(t){
     document.querySelectorAll('.tab')[i].classList.toggle('active',n===t);
     document.getElementById('tab-'+n).classList.toggle('active',n===t);
   });
-  if(t==='records') renderRecordsList();
+  if(t==='records'){ _openRecId=null; renderRecordsList(); }
   if(t==='journal') renderJournals();
   if(t==='lesson') renderLessons();
-  if(t==='chief') fillYearClassOptions();
+  if(t==='chief'){ renderRosterList(); fillYearClassOptions(); }
+  if(t==='write') fillClassSelect();
 }
 // renderRecordsList는 아래 RECORDS LIST 섹션에서 정의 후 노출
 
@@ -1469,6 +1532,7 @@ async function saveRecord(){
 
 function clearForm(){
   document.getElementById('class-name').value='';
+  resetClassSelect();
   document.getElementById('week-start').value='';
   document.getElementById('week-label').textContent='';
   document.getElementById('members-container').innerHTML='';
@@ -1481,10 +1545,10 @@ function clearForm(){
 }
 
 /* ════════════════════════ RECORDS LIST ════════════════════════ */
+let _openRecId=null;   // 현재 펼쳐진 출석부 id
 async function renderRecordsList(){
   const lw=document.getElementById('records-list-wrap');
   lw.innerHTML='<div class="empty-state"><div class="ico">⏳</div>불러오는 중…</div>';
-  document.getElementById('record-view-wrap').innerHTML='';
   const arr=await getAllRecords();
   if(!arr.length){
     lw.innerHTML='<div class="empty-state"><div class="ico">📭</div>저장된 출석부가 없습니다.</div>';
@@ -1494,9 +1558,11 @@ async function renderRecordsList(){
     const teacher=r.members.find((m,i)=>m.isTeacher||i===0);
     const done=teacher?.completed;
     return `
+    <div class="rec-wrap" id="rw-${r.id}">
     <div class="rec-item">
       <div class="rec-item-body" onclick="viewRecord(${r.id})">
         <div class="rec-title" style="display:flex;align-items:center;gap:8px">
+          <span class="rec-chev">▶</span>
           ${weekTitleDate(r.weekStart)} ${r.className}
           ${done?'<span class="status-badge done">완료</span>':''}
         </div>
@@ -1506,7 +1572,12 @@ async function renderRecordsList(){
         <button class="btn sm secondary" onclick="event.stopPropagation();openEdit(${r.id})">✏ 수정</button>
         <button class="btn sm" onclick="event.stopPropagation();printRecord(${r.id})">인쇄</button>
       </div>
+    </div>
+    <div class="rec-inline" id="ri-${r.id}"></div>
     </div>`}).join('');
+  // 수정·실시간 갱신 등으로 목록을 다시 그려도, 펼쳐 둔 항목은 그대로 유지
+  const open=arr.find(r=>r.id===_openRecId);
+  if(open) openInlineRecord(open); else _openRecId=null;
 }
 
 window.renderRecordsList = renderRecordsList;
@@ -1519,17 +1590,30 @@ async function confirmDelete(id){
 async function confirmDeleteFromView(id){
   if(!confirm('이 출석부를 삭제하시겠습니까?')) return;
   await deleteRec(id);
-  document.getElementById('record-view-wrap').innerHTML='';
+  _openRecId=null;
   renderRecordsList();
 }
 
 /* ════════════════════════ VIEW PANEL ══════════════════════════ */
+function closeInlineRecord(id){
+  const box=document.getElementById('ri-'+id); if(box) box.innerHTML='';
+  document.getElementById('rw-'+id)?.classList.remove('open');
+}
+function openInlineRecord(rec){
+  const box=document.getElementById('ri-'+rec.id); if(!box) return false;
+  box.innerHTML=buildViewPanel(rec,{inline:true});
+  document.getElementById('rw-'+rec.id)?.classList.add('open');
+  return true;
+}
+// 목록에서 항목 클릭: 그 항목 바로 아래에 펼침 → 다른 항목을 펼치면 기존 항목은 자동으로 닫힘, 같은 항목을 다시 누르면 닫힘
 async function viewRecord(id){
+  if(_openRecId===id){ closeInlineRecord(id); _openRecId=null; return; }
   const arr=await getAllRecords();
   const rec=arr.find(r=>r.id===id); if(!rec) return;
-  const wrap=document.getElementById('record-view-wrap');
-  wrap.innerHTML=buildViewPanel(rec);
-  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+  if(_openRecId!==null) closeInlineRecord(_openRecId);
+  _openRecId=id;
+  openInlineRecord(rec);
+  document.getElementById('rw-'+id)?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function buildViewPanel(rec,opts={}){
@@ -1560,7 +1644,7 @@ function buildViewPanel(rec,opts={}){
     const notesHtml=m.notes
       ?`<div style="margin-top:10px;padding:8px 11px;background:#fffdf0;border-radius:var(--r-sm);border:1px solid #f0e8b0;font-size:13px;color:var(--text2)">📝 ${m.notes}</div>`:'' ;
     const evanHtml=(!isT&&m.evangelism)
-      ?`<div style="margin-top:8px;padding:8px 11px;background:#f0fdf4;border-radius:var(--r-sm);border:1px solid #bbf7d0;font-size:13px;color:var(--text2);white-space:pre-wrap">🎯 전도대상자: ${escHtml(m.evangelism)}</div>`:'';
+      ?`<div style="margin-top:8px;padding:8px 11px;background:#f0f7ff;border-radius:var(--r-sm);border:1px solid #c9dcf5;font-size:13px;color:var(--text2);white-space:pre-wrap">🎯 전도대상자: ${escHtml(m.evangelism)}</div>`:'';
     const talentBadge=isT?'':`<span class="talent-badge">★ ${calcTalent(m)}달란트</span>`;
     cards+=`
       <div class="${isT?'mcard is-teacher':'mcard is-student'}" style="margin-bottom:10px">
@@ -1610,11 +1694,11 @@ function buildViewPanel(rec,opts={}){
   return `<div class="view-panel" id="vp-${rec.id}">
     <div class="vp-topbar">
       <div>
-        <div class="vp-title" style="display:flex;align-items:center;gap:8px">
+        ${opts.inline?'':`<div class="vp-title" style="display:flex;align-items:center;gap:8px">
           ${weekTitleDate(rec.weekStart)} ${rec.className}
           ${rec.members.find((m,i)=>m.isTeacher||i===0)?.completed
             ?`<span class="status-badge done">완료</span>`:''}
-        </div>
+        </div>`}
         <div class="vp-week">${weekLabel(rec.weekStart)}</div>
       </div>
       ${topBtns}
@@ -1639,7 +1723,7 @@ function openPrint(title,body){
   <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Noto Sans KR',sans-serif;padding:20px;background:#fff}
-  :root{--navy:#14532d;--blue:#16a34a;--blue-xl:#f0fdf4;--blue-l:#bbf7d0;
+  :root{--navy:#1a2e5a;--blue:#2952B3;--blue-xl:#eef3ff;--blue-l:#dce8ff;
     --gray1:#f5f6f9;--gray2:#e8eaf0;--green:#28a96e;--amber:#e8a020;
     --text:#1a1d28;--text2:#5a607a;--text3:#8b91a8;--border:#dde1ed;--r:10px;--r-sm:7px}
   .btn{display:none!important}
@@ -1832,7 +1916,7 @@ async function runTeacherReport(){
     <div class="view-panel">
       <div class="vp-topbar">
         <div>
-          <div class="vp-title">사무엘부 선생님 경건생활 보고서</div>
+          <div class="vp-title">다니엘부 선생님 경건생활 보고서</div>
           <div class="vp-week">${weekLabel(week)}</div>
         </div>
       </div>
@@ -1846,11 +1930,11 @@ async function printTeacherReport(){
   if(!cont){alert('먼저 조회를 실행해주세요.');return;}
   const week=document.getElementById('chief-week').value;
   const w=window.open('','_blank');
-  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>사무엘부 선생님 경건생활 보고서 ${week}</title>
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>다니엘부 선생님 경건생활 보고서 ${week}</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
   *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR',sans-serif;padding:24px;background:#fff}
-  :root{--navy:#14532d;--blue:#16a34a;--blue-xl:#f0fdf4;--gray1:#f5f6f9;--gray2:#e8eaf0;--green:#28a96e;--text:#1a1d28;--text2:#5a607a;--text3:#8b91a8;--border:#dde1ed}
+  :root{--navy:#1a2e5a;--blue:#2952B3;--blue-xl:#eef3ff;--gray1:#f5f6f9;--gray2:#e8eaf0;--green:#28a96e;--text:#1a1d28;--text2:#5a607a;--text3:#8b91a8;--border:#dde1ed}
   .btn{display:none!important}.view-panel{max-width:860px}
   .vp-topbar{margin-bottom:16px}.vp-title{font-size:18px;font-weight:700;color:var(--navy)}
   .vp-week{font-size:12px;color:var(--text3);margin-top:3px}
@@ -1916,13 +2000,13 @@ async function runTalentReport(){
 /* ════════════════════════ LESSON ══════════════════════════════ */
 
 /* 로컬 */
-function lsnLocalAll(){ try{return JSON.parse(localStorage.getItem('ssc_samuel_lessons')||'[]')}catch(e){return[]} }
+function lsnLocalAll(){ try{return JSON.parse(localStorage.getItem('ssc_lessons')||'[]')}catch(e){return[]} }
 function lsnLocalSave(l){
   let a=lsnLocalAll().filter(x=>x.id!==l.id); a.push(l);
   a.sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
-  localStorage.setItem('ssc_samuel_lessons',JSON.stringify(a));
+  localStorage.setItem('ssc_lessons',JSON.stringify(a));
 }
-function lsnLocalDel(id){ localStorage.setItem('ssc_samuel_lessons',JSON.stringify(lsnLocalAll().filter(l=>l.id!==id))); }
+function lsnLocalDel(id){ localStorage.setItem('ssc_lessons',JSON.stringify(lsnLocalAll().filter(l=>l.id!==id))); }
 
 /* Firebase + Local */
 async function lsnGetAll(){
@@ -1979,19 +2063,24 @@ async function saveLesson(){
   }
 }
 
-async function renderLessons(){
-  const cont=document.getElementById('lesson-list');
-  cont.innerHTML='<div class="empty-state"><div class="ico">⏳</div>불러오는 중…</div>';
+// 현재 검색 조건(기간·작성자/내용)에 맞는 교안 목록
+async function getFilteredLessons(){
   const all=await lsnGetAll();
   const from=document.getElementById('lsn-filter-from')?.value||'';
   const to=document.getElementById('lsn-filter-to')?.value||'';
   const kw=(document.getElementById('lsn-filter-keyword')?.value||'').trim().toLowerCase();
-  const filtered=all.filter(l=>{
+  return all.filter(l=>{
     if(from&&l.date<from) return false;
     if(to&&l.date>to) return false;
     if(kw&&![l.author,l.verse,l.summary,l.keyword,l.message,l.prayer].join(' ').toLowerCase().includes(kw)) return false;
     return true;
   });
+}
+
+async function renderLessons(){
+  const cont=document.getElementById('lesson-list');
+  cont.innerHTML='<div class="empty-state"><div class="ico">⏳</div>불러오는 중…</div>';
+  const filtered=await getFilteredLessons();
   if(!filtered.length){
     cont.innerHTML='<div class="empty-state"><div class="ico">📚</div>교안이 없습니다.</div>';
     return;
@@ -2029,6 +2118,88 @@ async function renderLessons(){
 }
 
 window.renderLessons = renderLessons;
+
+/* ── 교안 검색 결과 PDF ── */
+function buildLessonPdfCard(l){
+  const DOWS=['일','월','화','수','목','금','토'];
+  const d=new Date(l.date+'T00:00:00');
+  const dateTitle=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${DOWS[d.getDay()]})`;
+  const fields=[
+    {label:'본문말씀',val:l.verse},{label:'3줄요약',val:l.summary},
+    {label:'핵심단어',val:l.keyword},{label:'핵심이미지',val:l.image},
+    {label:'메시지',val:l.message},{label:'기도제목 (적용/실천)',val:l.prayer},
+  ];
+  return `<div class="lsn-entry" style="margin:0">
+    <div class="lsn-entry-header" style="cursor:default">
+      <span class="lsn-entry-date">${dateTitle}</span>
+      <span class="lsn-entry-author">${escHtml(l.author||'')}</span>
+    </div>
+    <div class="lsn-body open">
+      ${fields.map(f=>f.val?`<div class="lsn-row">
+        <div class="lsn-row-label">${f.label}</div>
+        <div class="lsn-row-text">${escHtml(f.val)}</div>
+      </div>`:'').join('')}
+    </div>
+  </div>`;
+}
+
+// 검색 결과 교안 전체를 한 PDF로. 교안을 한 건씩 그려 쪽에 이어 붙이고, 남은 칸에 안 들어가면 다음 쪽으로 넘김
+async function downloadLessonsPdf(){
+  const btn=document.getElementById('lsn-pdf-btn');
+  const list=await getFilteredLessons();
+  if(!list.length){alert('PDF로 저장할 교안이 없습니다. 검색 조건을 확인해주세요.');return;}
+  const from=document.getElementById('lsn-filter-from')?.value||'';
+  const to=document.getElementById('lsn-filter-to')?.value||'';
+  const kwRaw=(document.getElementById('lsn-filter-keyword')?.value||'').trim();
+  const label=btn.textContent; btn.disabled=true;
+  const host=document.createElement('div');
+  try{
+    btn.textContent='준비 중…';
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    const M=10, CW=190, CH=277, GAP=4;
+    host.style.cssText='position:fixed;left:0;top:0;width:780px;padding:6px 12px;background:#fff;z-index:-1;pointer-events:none';
+    document.body.appendChild(host);
+    const cond=[from||to?`${from||'처음'} ~ ${to||'현재'}`:'전체 기간',kwRaw?`검색어: ${escHtml(kwRaw)}`:''].filter(Boolean).join(' · ');
+    const blocks=[
+      `<div style="padding:4px 2px 2px"><div style="font-size:18px;font-weight:700;color:var(--navy)">📚 교안 모음</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">${cond} · 총 ${list.length}건</div></div>`,
+      ...list.map(buildLessonPdfCard)
+    ];
+    let y=M, first=true;
+    for(let i=0;i<blocks.length;i++){
+      btn.textContent=`${i+1}/${blocks.length}`;
+      host.innerHTML=blocks[i];
+      const canvas=await window.html2canvas(host,{scale:1.5,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:820});
+      const mmPerPx=CW/canvas.width, hMm=canvas.height*mmPerPx;
+      const jpg=c=>c.toDataURL('image/jpeg',0.85);
+      if(hMm<=CH){
+        if(!first && y+hMm>M+CH){pdf.addPage(); y=M;}
+        pdf.addImage(jpg(canvas),'JPEG',M,y,CW,hMm); y+=hMm+GAP;
+      }else{                                   // 한 쪽보다 긴 교안: 새 쪽부터 시작해 여러 쪽으로 분할
+        if(!first && y>M){pdf.addPage(); y=M;}
+        const slicePx=Math.floor(CH/mmPerPx);
+        for(let sy=0,p=0;sy<canvas.height;sy+=slicePx,p++){
+          const h=Math.min(slicePx,canvas.height-sy);
+          const c=document.createElement('canvas'); c.width=canvas.width; c.height=h;
+          c.getContext('2d').drawImage(canvas,0,sy,canvas.width,h,0,0,canvas.width,h);
+          if(p>0){pdf.addPage(); y=M;}
+          pdf.addImage(jpg(c),'JPEG',M,y,CW,h*mmPerPx); y+=h*mmPerPx+GAP;
+        }
+      }
+      first=false;
+    }
+    const safe=s=>s.replace(/[\\/:*?"<>|]/g,'').slice(0,20);
+    pdf.save(`교안_${from||'처음'}_${to||'현재'}${kwRaw?'_'+safe(kwRaw):''}.pdf`);
+  }catch(e){
+    console.error(e);
+    alert('PDF 생성에 실패했습니다: '+e.message);
+  }finally{
+    host.remove(); btn.disabled=false; btn.textContent=label;
+  }
+}
 
 function toggleLesson(id){
   document.getElementById('lb-'+id)?.classList.toggle('open');
@@ -2197,13 +2368,13 @@ async function printEvanReport(){
     <style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Noto Sans KR',sans-serif;background:#fff;padding:24px 28px;max-width:720px;margin:0 auto}
-    h1{font-size:17px;color:#14532d;margin-bottom:4px}
-    .sub{font-size:12px;color:#8b91a8;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #14532d}
+    h1{font-size:17px;color:#1a2e5a;margin-bottom:4px}
+    .sub{font-size:12px;color:#8b91a8;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #1a2e5a}
     .item{border:1px solid #dde1ed;border-radius:8px;margin-bottom:10px;overflow:hidden}
     .entry{page-break-inside:avoid}
-    .item-head{display:flex;align-items:center;gap:8px;background:#f0fdf4;padding:8px 12px}
-    .nm{font-size:14px;font-weight:700;color:#14532d}
-    .cls{font-size:11px;font-weight:700;color:#16a34a;background:#fff;border-radius:10px;padding:2px 8px}
+    .item-head{display:flex;align-items:center;gap:8px;background:#eef3ff;padding:8px 12px}
+    .nm{font-size:14px;font-weight:700;color:#1a2e5a}
+    .cls{font-size:11px;font-weight:700;color:#2952B3;background:#fff;border-radius:10px;padding:2px 8px}
     .entry{padding:8px 12px;border-top:1px solid #e8eaf0}
     .entry:first-of-type{border-top:none}
     .wk{font-size:11px;font-weight:700;color:#8b91a8;margin-bottom:3px}
@@ -2211,11 +2382,163 @@ async function printEvanReport(){
     @page{margin:14mm}
     </style></head><body>
     <h1>🎯 전도대상자 조회</h1>
-    <div class="sub">신촌연합교회 사무엘부 · ${escHtml(sub)}</div>
+    <div class="sub">신촌연합교회 다니엘부 · ${escHtml(sub)}</div>
     ${items}
     <script>document.fonts.ready.then(()=>{window.print();});<\/script>
   </body></html>`);
   w.document.close();
+}
+
+/* ════════════════════════ ROSTER (출석부관리) ═════════════════ */
+/* 로컬 */
+function rosterLocalAll(){ try{return JSON.parse(localStorage.getItem('ssc_roster')||'[]')}catch(e){return[]} }
+function rosterLocalSave(r){
+  const a=rosterLocalAll().filter(x=>x.id!==r.id); a.push(r);
+  localStorage.setItem('ssc_roster',JSON.stringify(a));
+}
+function rosterLocalDel(id){ localStorage.setItem('ssc_roster',JSON.stringify(rosterLocalAll().filter(r=>r.id!==id))); }
+
+/* Firebase + Local */
+async function rosterGetAll(){
+  const fb=getFb(); let list=null;
+  if(fb){
+    try{ list=await fb.fbGetAll(fb.CLS); localStorage.setItem('ssc_roster',JSON.stringify(list)); }
+    catch(e){ console.warn('FB roster read 실패:',e); list=null; }
+  }
+  if(!list) list=rosterLocalAll();
+  return list.sort((a,b)=>(a.className||'').localeCompare(b.className||'','ko'));
+}
+async function rosterSave(r){
+  rosterLocalSave(r);
+  const fb=getFb(); if(fb) await fb.fbSave(r,fb.CLS);
+}
+async function rosterDel(id){
+  rosterLocalDel(id);
+  const fb=getFb(); if(fb) try{ await fb.fbDelete(id,fb.CLS); }catch(e){}
+}
+
+/* 관리 화면 (Chief 탭) */
+function toggleRosterCard(){
+  document.getElementById('roster-card').classList.toggle('collapsed');
+}
+async function renderRosterList(){
+  const cont=document.getElementById('roster-list'); if(!cont) return;
+  const list=await rosterGetAll();
+  document.getElementById('roster-count').textContent=list.length?`${list.length}개 반`:'';
+  if(!list.length){
+    cont.innerHTML='<div class="empty-state" style="padding:14px">등록된 반이 없습니다. “+ 반 추가”로 시작하세요.</div>';
+    return;
+  }
+  cont.innerHTML=list.map(r=>`
+    <div class="roster-item">
+      <div class="roster-main">
+        <div class="roster-name">${escHtml(r.className)}</div>
+      </div>
+      <div class="roster-side">
+        <button class="btn xs secondary" onclick="openRosterEdit(${r.id})">✏ 수정</button>
+        <button class="btn xs danger" onclick="deleteRoster(${r.id})">삭제</button>
+      </div>
+    </div>`).join('');
+}
+
+let _rosterEditId=null;
+function openRosterEdit(id){
+  const r=id?rosterLocalAll().find(x=>x.id===id):null;
+  _rosterEditId=r?r.id:null;
+  document.getElementById('roster-edit-title').textContent=r?'🏫 반 수정':'🏫 반 추가';
+  document.getElementById('roster-class').value=r?r.className:'';
+  document.getElementById('roster-teachers').value=r?(r.teachers||[]).join('\n'):'';
+  document.getElementById('roster-students').value=r?(r.students||[]).join('\n'):'';
+  document.getElementById('roster-edit-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeRosterEdit(){
+  document.getElementById('roster-edit-overlay').classList.remove('open');
+  document.body.style.overflow=''; _rosterEditId=null;
+}
+async function saveRosterEdit(){
+  const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
+  const className=document.getElementById('roster-class').value.trim();
+  if(!className){alert('반 이름을 입력해주세요.');return;}
+  const dup=rosterLocalAll().some(x=>x.className===className&&x.id!==_rosterEditId);
+  if(dup){alert('이미 같은 이름의 반이 있습니다.');return;}
+  const btn=document.getElementById('roster-save-btn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
+  const r={id:_rosterEditId||Date.now(),className,
+    teachers:lines(document.getElementById('roster-teachers').value),
+    students:lines(document.getElementById('roster-students').value),
+    updatedAt:new Date().toISOString()};
+  try{
+    await rosterSave(r);
+    closeRosterEdit();
+  }catch(e){
+    alert('저장 실패: '+e.message);
+  }finally{
+    btn.disabled=false; btn.innerHTML='💾 저장';
+  }
+  renderRosterList(); fillClassSelect();
+}
+async function deleteRoster(id){
+  const r=rosterLocalAll().find(x=>x.id===id);
+  if(!confirm(`‘${r?r.className:''}’ 명단을 삭제할까요?\n(이미 저장된 출석부는 그대로 남습니다)`)) return;
+  await rosterDel(id);
+  renderRosterList(); fillClassSelect();
+}
+
+/* 출석부 작성 탭: 반 선택 → 선생님·어린이 명단 자동 채움 */
+let _rosterCache=[], _prevClassSel='';
+function syncClassInput(){
+  const sel=document.getElementById('class-select'), inp=document.getElementById('class-name');
+  if(sel.style.display==='none'){ inp.style.display=''; inp.style.marginTop=''; return; }  // 등록된 반이 없으면 기존처럼 직접 입력
+  const custom=sel.value==='__custom';
+  inp.style.display=custom?'':'none'; inp.style.marginTop=custom?'8px':'';
+}
+async function fillClassSelect(){
+  _rosterCache=await rosterGetAll();
+  const sel=document.getElementById('class-select'), inp=document.getElementById('class-name');
+  if(!sel) return;
+  if(!_rosterCache.length){ sel.style.display='none'; syncClassInput(); return; }
+  const cur=sel.value;
+  sel.innerHTML='<option value="">반 선택</option>'
+    +_rosterCache.map(r=>`<option value="${r.id}">${escHtml(r.className)}</option>`).join('')
+    +'<option value="__custom">✏️ 직접 입력</option>';
+  sel.style.display='';
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+  // 이미 입력해 둔 반 이름이 있으면 사라지지 않게 유지
+  if(!sel.value && inp.value.trim()){
+    const hit=_rosterCache.find(r=>r.className===inp.value.trim());
+    sel.value=hit?String(hit.id):'__custom';
+  }
+  _prevClassSel=sel.value;
+  syncClassInput();
+}
+function resetClassSelect(){
+  const sel=document.getElementById('class-select'); if(!sel) return;
+  sel.value=''; _prevClassSel=''; syncClassInput();
+}
+function hasWrittenMarks(){
+  return collectMembersFrom(document.getElementById('members-container')).some(m=>
+    m.notes||m.evangelism||m.sunday||m.offering||m.special>0||m.completed||
+    CHECKS.some(c=>(m[c.key]||[]).some(Boolean)));
+}
+function applyRoster(r){
+  const cont=document.getElementById('members-container');
+  cont.innerHTML=''; studentCount=0;
+  const teachers=(r.teachers&&r.teachers.length)?r.teachers:[''];
+  teachers.forEach((n,i)=>buildMemberCard({role:'teacher',data:{name:n},container:cont,removable:i>0}));
+  (r.students||[]).forEach(n=>addStudent({name:n}));
+}
+function onClassSelect(){
+  const sel=document.getElementById('class-select'), inp=document.getElementById('class-name');
+  const v=sel.value;
+  if(v==='__custom'){ inp.value=''; _prevClassSel=v; syncClassInput(); inp.focus(); return; }
+  if(!v){ inp.value=''; _prevClassSel=''; syncClassInput(); return; }
+  const r=_rosterCache.find(x=>String(x.id)===v); if(!r) return;
+  if(hasWrittenMarks() && !confirm('작성 중인 체크·메모 내용이 사라집니다.\n반을 바꿀까요?')){
+    sel.value=_prevClassSel; syncClassInput(); return;
+  }
+  inp.value=r.className; _prevClassSel=v; syncClassInput();
+  applyRoster(r);   // 이후 선생님·어린이 추가/삭제는 기존 버튼으로 그대로 가능
 }
 
 /* ════════════════════════ CHIEF — YEAR REPORT (기간 출석부 + PDF) ═══════ */
@@ -2464,8 +2787,8 @@ function printJournal(id){
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Noto Sans KR',sans-serif;background:#eef0f6;padding:28px 20px;min-height:100vh}
     .card{background:#fff;border:1px solid #dde1ed;border-radius:10px;overflow:hidden;
-      max-width:680px;margin:0 auto;box-shadow:0 2px 12px rgba(20,83,45,.08)}
-    .card-header{background:#14532d;color:#fff;padding:14px 20px}
+      max-width:680px;margin:0 auto;box-shadow:0 2px 12px rgba(26,46,90,.08)}
+    .card-header{background:#1a2e5a;color:#fff;padding:14px 20px}
     .card-title{font-size:16px;font-weight:700;line-height:1.3}
     .card-sub{font-size:11px;opacity:.7;margin-top:3px}
     .card-body{background:#f5f6f9;padding:14px 16px}
@@ -2487,7 +2810,7 @@ function printJournal(id){
     <div class="card">
       <div class="card-header">
         <div class="card-title">📖 ${dateTitle}</div>
-        <div class="card-sub">신촌연합교회 사무엘부 예배일지</div>
+        <div class="card-sub">신촌연합교회 다니엘부 예배일지</div>
       </div>
       <div class="card-body">${rows}</div>
     </div>
@@ -2587,6 +2910,7 @@ async function saveJournalEdit(){
   const yAgo=new Date(today); yAgo.setFullYear(yAgo.getFullYear()-1);
   document.getElementById('year-from').value=fmt(yAgo);
   document.getElementById('year-to').value=fmt(today);
+  fillClassSelect();
 })();
 </script>
 </body>
