@@ -903,6 +903,7 @@ select{
         <input type="text" id="lsn-filter-keyword"
           placeholder="🔍 작성자 · 내용 검색"
           style="flex:1" oninput="renderLessons()">
+        <button class="btn sm" id="lsn-pdf-btn" onclick="downloadLessonsPdf()">📄 PDF 저장</button>
       </div>
     </div>
 
@@ -1979,19 +1980,24 @@ async function saveLesson(){
   }
 }
 
-async function renderLessons(){
-  const cont=document.getElementById('lesson-list');
-  cont.innerHTML='<div class="empty-state"><div class="ico">⏳</div>불러오는 중…</div>';
+// 현재 검색 조건(기간·작성자/내용)에 맞는 교안 목록
+async function getFilteredLessons(){
   const all=await lsnGetAll();
   const from=document.getElementById('lsn-filter-from')?.value||'';
   const to=document.getElementById('lsn-filter-to')?.value||'';
   const kw=(document.getElementById('lsn-filter-keyword')?.value||'').trim().toLowerCase();
-  const filtered=all.filter(l=>{
+  return all.filter(l=>{
     if(from&&l.date<from) return false;
     if(to&&l.date>to) return false;
     if(kw&&![l.author,l.verse,l.summary,l.keyword,l.message,l.prayer].join(' ').toLowerCase().includes(kw)) return false;
     return true;
   });
+}
+
+async function renderLessons(){
+  const cont=document.getElementById('lesson-list');
+  cont.innerHTML='<div class="empty-state"><div class="ico">⏳</div>불러오는 중…</div>';
+  const filtered=await getFilteredLessons();
   if(!filtered.length){
     cont.innerHTML='<div class="empty-state"><div class="ico">📚</div>교안이 없습니다.</div>';
     return;
@@ -2029,6 +2035,88 @@ async function renderLessons(){
 }
 
 window.renderLessons = renderLessons;
+
+/* ── 교안 검색 결과 PDF ── */
+function buildLessonPdfCard(l){
+  const DOWS=['일','월','화','수','목','금','토'];
+  const d=new Date(l.date+'T00:00:00');
+  const dateTitle=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${DOWS[d.getDay()]})`;
+  const fields=[
+    {label:'본문말씀',val:l.verse},{label:'3줄요약',val:l.summary},
+    {label:'핵심단어',val:l.keyword},{label:'핵심이미지',val:l.image},
+    {label:'메시지',val:l.message},{label:'기도제목 (적용/실천)',val:l.prayer},
+  ];
+  return `<div class="lsn-entry" style="margin:0">
+    <div class="lsn-entry-header" style="cursor:default">
+      <span class="lsn-entry-date">${dateTitle}</span>
+      <span class="lsn-entry-author">${escHtml(l.author||'')}</span>
+    </div>
+    <div class="lsn-body open">
+      ${fields.map(f=>f.val?`<div class="lsn-row">
+        <div class="lsn-row-label">${f.label}</div>
+        <div class="lsn-row-text">${escHtml(f.val)}</div>
+      </div>`:'').join('')}
+    </div>
+  </div>`;
+}
+
+// 검색 결과 교안 전체를 한 PDF로. 교안을 한 건씩 그려 쪽에 이어 붙이고, 남은 칸에 안 들어가면 다음 쪽으로 넘김
+async function downloadLessonsPdf(){
+  const btn=document.getElementById('lsn-pdf-btn');
+  const list=await getFilteredLessons();
+  if(!list.length){alert('PDF로 저장할 교안이 없습니다. 검색 조건을 확인해주세요.');return;}
+  const from=document.getElementById('lsn-filter-from')?.value||'';
+  const to=document.getElementById('lsn-filter-to')?.value||'';
+  const kwRaw=(document.getElementById('lsn-filter-keyword')?.value||'').trim();
+  const label=btn.textContent; btn.disabled=true;
+  const host=document.createElement('div');
+  try{
+    btn.textContent='준비 중…';
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    const M=10, CW=190, CH=277, GAP=4;
+    host.style.cssText='position:fixed;left:0;top:0;width:780px;padding:6px 12px;background:#fff;z-index:-1;pointer-events:none';
+    document.body.appendChild(host);
+    const cond=[from||to?`${from||'처음'} ~ ${to||'현재'}`:'전체 기간',kwRaw?`검색어: ${escHtml(kwRaw)}`:''].filter(Boolean).join(' · ');
+    const blocks=[
+      `<div style="padding:4px 2px 2px"><div style="font-size:18px;font-weight:700;color:var(--navy)">📚 교안 모음</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">${cond} · 총 ${list.length}건</div></div>`,
+      ...list.map(buildLessonPdfCard)
+    ];
+    let y=M, first=true;
+    for(let i=0;i<blocks.length;i++){
+      btn.textContent=`${i+1}/${blocks.length}`;
+      host.innerHTML=blocks[i];
+      const canvas=await window.html2canvas(host,{scale:1.5,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:820});
+      const mmPerPx=CW/canvas.width, hMm=canvas.height*mmPerPx;
+      const jpg=c=>c.toDataURL('image/jpeg',0.85);
+      if(hMm<=CH){
+        if(!first && y+hMm>M+CH){pdf.addPage(); y=M;}
+        pdf.addImage(jpg(canvas),'JPEG',M,y,CW,hMm); y+=hMm+GAP;
+      }else{                                   // 한 쪽보다 긴 교안: 새 쪽부터 시작해 여러 쪽으로 분할
+        if(!first && y>M){pdf.addPage(); y=M;}
+        const slicePx=Math.floor(CH/mmPerPx);
+        for(let sy=0,p=0;sy<canvas.height;sy+=slicePx,p++){
+          const h=Math.min(slicePx,canvas.height-sy);
+          const c=document.createElement('canvas'); c.width=canvas.width; c.height=h;
+          c.getContext('2d').drawImage(canvas,0,sy,canvas.width,h,0,0,canvas.width,h);
+          if(p>0){pdf.addPage(); y=M;}
+          pdf.addImage(jpg(c),'JPEG',M,y,CW,h*mmPerPx); y+=h*mmPerPx+GAP;
+        }
+      }
+      first=false;
+    }
+    const safe=s=>s.replace(/[\\/:*?"<>|]/g,'').slice(0,20);
+    pdf.save(`교안_${from||'처음'}_${to||'현재'}${kwRaw?'_'+safe(kwRaw):''}.pdf`);
+  }catch(e){
+    console.error(e);
+    alert('PDF 생성에 실패했습니다: '+e.message);
+  }finally{
+    host.remove(); btn.disabled=false; btn.textContent=label;
+  }
+}
 
 function toggleLesson(id){
   document.getElementById('lb-'+id)?.classList.toggle('open');
