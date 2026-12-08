@@ -28,6 +28,7 @@ try {
   const ATT = "attendance";
   const JNL = "journals";
   const LSN = "lessons";
+  const CLS = "classes";
 
   const fbSave    = async (rec, root=ATT) => { await set(ref(db,`${root}/${rec.id}`), rec); };
   const fbDelete  = async (id,  root=ATT) => { await remove(ref(db,`${root}/${id}`)); };
@@ -37,7 +38,7 @@ try {
     return Object.values(snap.val()).filter(Boolean);
   };
 
-  window._fb = { fbSave, fbDelete, fbGetAll, ATT, JNL, LSN };
+  window._fb = { fbSave, fbDelete, fbGetAll, ATT, JNL, LSN, CLS };
 
   // 출석부 실시간 반영
   onValue(ref(db, ATT), () => {
@@ -313,6 +314,13 @@ select{
   box-shadow:var(--shadow);overflow:hidden;
   transition:border-color .15s,box-shadow .15s}
 .rec-item:hover{border-color:var(--blue-m);box-shadow:var(--shadow-md)}
+/* 목록 항목 바로 아래에 펼치는 열람 패널 (한 번에 하나만 열림) */
+.rec-wrap{scroll-margin-top:130px}
+.rec-chev{display:inline-block;font-size:11px;color:var(--text3);transition:transform .15s}
+.rec-wrap.open .rec-chev{transform:rotate(90deg);color:var(--blue)}
+.rec-wrap.open .rec-item{border-color:var(--blue);border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}
+.rec-inline .view-panel{margin-top:0;border-color:var(--blue);border-top:none;
+  border-top-left-radius:0;border-top-right-radius:0;margin-bottom:10px}
 .rec-item-body{
   flex:1;padding:13px 16px;cursor:pointer;min-width:0}
 .rec-title{font-size:14px;font-weight:700;color:var(--navy)}
@@ -447,6 +455,16 @@ select{
   align-items:center;margin-bottom:18px;
   padding-bottom:12px;border-bottom:1px solid var(--gray2)}
 .overlay-title{font-size:15px;font-weight:700;color:var(--navy)}
+
+/* ═══════════════════════ ROSTER (출석부관리) ═══════════════════ */
+.roster-item{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:8px 10px 8px 14px;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.roster-main{flex:1;min-width:0}
+.roster-name{font-size:14px;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roster-line{font-size:12px;color:var(--text2);line-height:1.6;word-break:break-word}
+.roster-line b{color:var(--text3);font-weight:700;margin-right:4px}
+.roster-side{display:flex;gap:6px;flex-shrink:0}
 
 /* ═══════════════════════════ MISC ═════════════════════════════ */
 .spinner{
@@ -641,6 +659,7 @@ select{
     <div class="row2">
       <div>
         <span class="slabel">반 이름</span>
+        <select id="class-select" onchange="onClassSelect()" style="display:none"></select>
         <input type="text" id="class-name" placeholder="예: 사랑반">
       </div>
       <div>
@@ -679,13 +698,18 @@ select{
   <!-- ═══════════════════ 출석부목록 탭 ═══════════════════ -->
   <div class="page" id="tab-records">
     <div id="records-list-wrap"></div>
-    <div id="record-view-wrap"></div>
   </div>
 
   <!-- ═══════════════════ Chief 탭 ═══════════════════ -->
   <div class="page" id="tab-chief">
 
     <div class="chief-card">
+      <div class="section-heading">🏫 출석부관리</div>
+      <div id="roster-list"></div>
+      <button class="btn primary" onclick="openRosterEdit()">+ 반 추가</button>
+    </div>
+
+    <div class="chief-card" style="margin-top:4px">
       <div class="section-heading">👨‍🏫 선생님 경건생활 조회</div>
       <div style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:flex-end">
         <div>
@@ -912,6 +936,32 @@ select{
   </div><!-- /tab-lesson -->
 
 </div><!-- /app -->
+
+<!-- ═══ ROSTER EDIT OVERLAY ═══ -->
+<div class="overlay" id="roster-edit-overlay">
+  <div class="overlay-inner" style="max-width:560px">
+    <div class="overlay-header">
+      <div class="overlay-title" id="roster-edit-title">🏫 반 추가</div>
+      <button class="btn sm danger" onclick="closeRosterEdit()">✕ 닫기</button>
+    </div>
+    <div style="margin-bottom:14px">
+      <span class="slabel" style="margin-top:0">반 이름</span>
+      <input type="text" id="roster-class" placeholder="예: 사랑반">
+    </div>
+    <div style="margin-bottom:14px">
+      <span class="slabel">선생님 (한 줄에 한 명씩, 첫 번째가 기본 선생님)</span>
+      <textarea id="roster-teachers" style="min-height:80px" placeholder="홍길동&#10;김선생"></textarea>
+    </div>
+    <div style="margin-bottom:6px">
+      <span class="slabel">어린이 (한 줄에 한 명씩)</span>
+      <textarea id="roster-students" style="min-height:160px" placeholder="강가빈&#10;김단비&#10;박하늘"></textarea>
+    </div>
+    <div class="save-bar">
+      <button class="btn" onclick="closeRosterEdit()">취소</button>
+      <button class="btn primary" id="roster-save-btn" onclick="saveRosterEdit()">💾 저장</button>
+    </div>
+  </div>
+</div>
 
 <!-- ═══ LESSON EDIT OVERLAY ═══ -->
 <div class="overlay" id="lsn-edit-overlay">
@@ -1299,10 +1349,11 @@ function switchTab(t){
     document.querySelectorAll('.tab')[i].classList.toggle('active',n===t);
     document.getElementById('tab-'+n).classList.toggle('active',n===t);
   });
-  if(t==='records') renderRecordsList();
+  if(t==='records'){ _openRecId=null; renderRecordsList(); }
   if(t==='journal') renderJournals();
   if(t==='lesson') renderLessons();
-  if(t==='chief') fillYearClassOptions();
+  if(t==='chief'){ renderRosterList(); fillYearClassOptions(); }
+  if(t==='write') fillClassSelect();
 }
 // renderRecordsList는 아래 RECORDS LIST 섹션에서 정의 후 노출
 
@@ -1470,6 +1521,7 @@ async function saveRecord(){
 
 function clearForm(){
   document.getElementById('class-name').value='';
+  resetClassSelect();
   document.getElementById('week-start').value='';
   document.getElementById('week-label').textContent='';
   document.getElementById('members-container').innerHTML='';
@@ -1482,10 +1534,10 @@ function clearForm(){
 }
 
 /* ════════════════════════ RECORDS LIST ════════════════════════ */
+let _openRecId=null;   // 현재 펼쳐진 출석부 id
 async function renderRecordsList(){
   const lw=document.getElementById('records-list-wrap');
   lw.innerHTML='<div class="empty-state"><div class="ico">⏳</div>불러오는 중…</div>';
-  document.getElementById('record-view-wrap').innerHTML='';
   const arr=await getAllRecords();
   if(!arr.length){
     lw.innerHTML='<div class="empty-state"><div class="ico">📭</div>저장된 출석부가 없습니다.</div>';
@@ -1495,9 +1547,11 @@ async function renderRecordsList(){
     const teacher=r.members.find((m,i)=>m.isTeacher||i===0);
     const done=teacher?.completed;
     return `
+    <div class="rec-wrap" id="rw-${r.id}">
     <div class="rec-item">
       <div class="rec-item-body" onclick="viewRecord(${r.id})">
         <div class="rec-title" style="display:flex;align-items:center;gap:8px">
+          <span class="rec-chev">▶</span>
           ${weekTitleDate(r.weekStart)} ${r.className}
           ${done?'<span class="status-badge done">완료</span>':''}
         </div>
@@ -1507,7 +1561,12 @@ async function renderRecordsList(){
         <button class="btn sm secondary" onclick="event.stopPropagation();openEdit(${r.id})">✏ 수정</button>
         <button class="btn sm" onclick="event.stopPropagation();printRecord(${r.id})">인쇄</button>
       </div>
+    </div>
+    <div class="rec-inline" id="ri-${r.id}"></div>
     </div>`}).join('');
+  // 수정·실시간 갱신 등으로 목록을 다시 그려도, 펼쳐 둔 항목은 그대로 유지
+  const open=arr.find(r=>r.id===_openRecId);
+  if(open) openInlineRecord(open); else _openRecId=null;
 }
 
 window.renderRecordsList = renderRecordsList;
@@ -1520,17 +1579,30 @@ async function confirmDelete(id){
 async function confirmDeleteFromView(id){
   if(!confirm('이 출석부를 삭제하시겠습니까?')) return;
   await deleteRec(id);
-  document.getElementById('record-view-wrap').innerHTML='';
+  _openRecId=null;
   renderRecordsList();
 }
 
 /* ════════════════════════ VIEW PANEL ══════════════════════════ */
+function closeInlineRecord(id){
+  const box=document.getElementById('ri-'+id); if(box) box.innerHTML='';
+  document.getElementById('rw-'+id)?.classList.remove('open');
+}
+function openInlineRecord(rec){
+  const box=document.getElementById('ri-'+rec.id); if(!box) return false;
+  box.innerHTML=buildViewPanel(rec,{inline:true});
+  document.getElementById('rw-'+rec.id)?.classList.add('open');
+  return true;
+}
+// 목록에서 항목 클릭: 그 항목 바로 아래에 펼침 → 다른 항목을 펼치면 기존 항목은 자동으로 닫힘, 같은 항목을 다시 누르면 닫힘
 async function viewRecord(id){
+  if(_openRecId===id){ closeInlineRecord(id); _openRecId=null; return; }
   const arr=await getAllRecords();
   const rec=arr.find(r=>r.id===id); if(!rec) return;
-  const wrap=document.getElementById('record-view-wrap');
-  wrap.innerHTML=buildViewPanel(rec);
-  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+  if(_openRecId!==null) closeInlineRecord(_openRecId);
+  _openRecId=id;
+  openInlineRecord(rec);
+  document.getElementById('rw-'+id)?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function buildViewPanel(rec,opts={}){
@@ -1611,11 +1683,11 @@ function buildViewPanel(rec,opts={}){
   return `<div class="view-panel" id="vp-${rec.id}">
     <div class="vp-topbar">
       <div>
-        <div class="vp-title" style="display:flex;align-items:center;gap:8px">
+        ${opts.inline?'':`<div class="vp-title" style="display:flex;align-items:center;gap:8px">
           ${weekTitleDate(rec.weekStart)} ${rec.className}
           ${rec.members.find((m,i)=>m.isTeacher||i===0)?.completed
             ?`<span class="status-badge done">완료</span>`:''}
-        </div>
+        </div>`}
         <div class="vp-week">${weekLabel(rec.weekStart)}</div>
       </div>
       ${topBtns}
@@ -2306,6 +2378,154 @@ async function printEvanReport(){
   w.document.close();
 }
 
+/* ════════════════════════ ROSTER (출석부관리) ═════════════════ */
+/* 로컬 */
+function rosterLocalAll(){ try{return JSON.parse(localStorage.getItem('ssc_roster')||'[]')}catch(e){return[]} }
+function rosterLocalSave(r){
+  const a=rosterLocalAll().filter(x=>x.id!==r.id); a.push(r);
+  localStorage.setItem('ssc_roster',JSON.stringify(a));
+}
+function rosterLocalDel(id){ localStorage.setItem('ssc_roster',JSON.stringify(rosterLocalAll().filter(r=>r.id!==id))); }
+
+/* Firebase + Local */
+async function rosterGetAll(){
+  const fb=getFb(); let list=null;
+  if(fb){
+    try{ list=await fb.fbGetAll(fb.CLS); localStorage.setItem('ssc_roster',JSON.stringify(list)); }
+    catch(e){ console.warn('FB roster read 실패:',e); list=null; }
+  }
+  if(!list) list=rosterLocalAll();
+  return list.sort((a,b)=>(a.className||'').localeCompare(b.className||'','ko'));
+}
+async function rosterSave(r){
+  rosterLocalSave(r);
+  const fb=getFb(); if(fb) await fb.fbSave(r,fb.CLS);
+}
+async function rosterDel(id){
+  rosterLocalDel(id);
+  const fb=getFb(); if(fb) try{ await fb.fbDelete(id,fb.CLS); }catch(e){}
+}
+
+/* 관리 화면 (Chief 탭) */
+async function renderRosterList(){
+  const cont=document.getElementById('roster-list'); if(!cont) return;
+  const list=await rosterGetAll();
+  if(!list.length){
+    cont.innerHTML='<div class="empty-state" style="padding:14px">등록된 반이 없습니다. “+ 반 추가”로 시작하세요.</div>';
+    return;
+  }
+  cont.innerHTML=list.map(r=>`
+    <div class="roster-item">
+      <div class="roster-main">
+        <div class="roster-name">${escHtml(r.className)}</div>
+      </div>
+      <div class="roster-side">
+        <button class="btn xs secondary" onclick="openRosterEdit(${r.id})">✏ 수정</button>
+        <button class="btn xs danger" onclick="deleteRoster(${r.id})">삭제</button>
+      </div>
+    </div>`).join('');
+}
+
+let _rosterEditId=null;
+function openRosterEdit(id){
+  const r=id?rosterLocalAll().find(x=>x.id===id):null;
+  _rosterEditId=r?r.id:null;
+  document.getElementById('roster-edit-title').textContent=r?'🏫 반 수정':'🏫 반 추가';
+  document.getElementById('roster-class').value=r?r.className:'';
+  document.getElementById('roster-teachers').value=r?(r.teachers||[]).join('\n'):'';
+  document.getElementById('roster-students').value=r?(r.students||[]).join('\n'):'';
+  document.getElementById('roster-edit-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeRosterEdit(){
+  document.getElementById('roster-edit-overlay').classList.remove('open');
+  document.body.style.overflow=''; _rosterEditId=null;
+}
+async function saveRosterEdit(){
+  const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
+  const className=document.getElementById('roster-class').value.trim();
+  if(!className){alert('반 이름을 입력해주세요.');return;}
+  const dup=rosterLocalAll().some(x=>x.className===className&&x.id!==_rosterEditId);
+  if(dup){alert('이미 같은 이름의 반이 있습니다.');return;}
+  const btn=document.getElementById('roster-save-btn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
+  const r={id:_rosterEditId||Date.now(),className,
+    teachers:lines(document.getElementById('roster-teachers').value),
+    students:lines(document.getElementById('roster-students').value),
+    updatedAt:new Date().toISOString()};
+  try{
+    await rosterSave(r);
+    closeRosterEdit();
+  }catch(e){
+    alert('저장 실패: '+e.message);
+  }finally{
+    btn.disabled=false; btn.innerHTML='💾 저장';
+  }
+  renderRosterList(); fillClassSelect();
+}
+async function deleteRoster(id){
+  const r=rosterLocalAll().find(x=>x.id===id);
+  if(!confirm(`‘${r?r.className:''}’ 명단을 삭제할까요?\n(이미 저장된 출석부는 그대로 남습니다)`)) return;
+  await rosterDel(id);
+  renderRosterList(); fillClassSelect();
+}
+
+/* 출석부 작성 탭: 반 선택 → 선생님·어린이 명단 자동 채움 */
+let _rosterCache=[], _prevClassSel='';
+function syncClassInput(){
+  const sel=document.getElementById('class-select'), inp=document.getElementById('class-name');
+  if(sel.style.display==='none'){ inp.style.display=''; inp.style.marginTop=''; return; }  // 등록된 반이 없으면 기존처럼 직접 입력
+  const custom=sel.value==='__custom';
+  inp.style.display=custom?'':'none'; inp.style.marginTop=custom?'8px':'';
+}
+async function fillClassSelect(){
+  _rosterCache=await rosterGetAll();
+  const sel=document.getElementById('class-select'), inp=document.getElementById('class-name');
+  if(!sel) return;
+  if(!_rosterCache.length){ sel.style.display='none'; syncClassInput(); return; }
+  const cur=sel.value;
+  sel.innerHTML='<option value="">반 선택</option>'
+    +_rosterCache.map(r=>`<option value="${r.id}">${escHtml(r.className)}</option>`).join('')
+    +'<option value="__custom">✏️ 직접 입력</option>';
+  sel.style.display='';
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+  // 이미 입력해 둔 반 이름이 있으면 사라지지 않게 유지
+  if(!sel.value && inp.value.trim()){
+    const hit=_rosterCache.find(r=>r.className===inp.value.trim());
+    sel.value=hit?String(hit.id):'__custom';
+  }
+  _prevClassSel=sel.value;
+  syncClassInput();
+}
+function resetClassSelect(){
+  const sel=document.getElementById('class-select'); if(!sel) return;
+  sel.value=''; _prevClassSel=''; syncClassInput();
+}
+function hasWrittenMarks(){
+  return collectMembersFrom(document.getElementById('members-container')).some(m=>
+    m.notes||m.evangelism||m.sunday||m.offering||m.special>0||m.completed||
+    CHECKS.some(c=>(m[c.key]||[]).some(Boolean)));
+}
+function applyRoster(r){
+  const cont=document.getElementById('members-container');
+  cont.innerHTML=''; studentCount=0;
+  const teachers=(r.teachers&&r.teachers.length)?r.teachers:[''];
+  teachers.forEach((n,i)=>buildMemberCard({role:'teacher',data:{name:n},container:cont,removable:i>0}));
+  (r.students||[]).forEach(n=>addStudent({name:n}));
+}
+function onClassSelect(){
+  const sel=document.getElementById('class-select'), inp=document.getElementById('class-name');
+  const v=sel.value;
+  if(v==='__custom'){ inp.value=''; _prevClassSel=v; syncClassInput(); inp.focus(); return; }
+  if(!v){ inp.value=''; _prevClassSel=''; syncClassInput(); return; }
+  const r=_rosterCache.find(x=>String(x.id)===v); if(!r) return;
+  if(hasWrittenMarks() && !confirm('작성 중인 체크·메모 내용이 사라집니다.\n반을 바꿀까요?')){
+    sel.value=_prevClassSel; syncClassInput(); return;
+  }
+  inp.value=r.className; _prevClassSel=v; syncClassInput();
+  applyRoster(r);   // 이후 선생님·어린이 추가/삭제는 기존 버튼으로 그대로 가능
+}
+
 /* ════════════════════════ CHIEF — YEAR REPORT (기간 출석부 + PDF) ═══════ */
 async function fillYearClassOptions(){
   const sel=document.getElementById('year-class'); if(!sel) return;
@@ -2675,6 +2895,7 @@ async function saveJournalEdit(){
   const yAgo=new Date(today); yAgo.setFullYear(yAgo.getFullYear()-1);
   document.getElementById('year-from').value=fmt(yAgo);
   document.getElementById('year-to').value=fmt(today);
+  fillClassSelect();
 })();
 </script>
 </body>
